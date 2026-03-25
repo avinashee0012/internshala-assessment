@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bookings</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<div class="container">
+    <h2>Bookings</h2>
+    <div id="list"></div>
+</div>
+
+<script src="app.js"></script>
+<script src="navbar.js"></script>
+
+<script>
+if (!isAgency()) window.location.href = "/login";
+
+async function load() {
+    const res = await fetch(`${API_BASE}/rentals/agency`, {
+        headers: getAuthHeaders()
+    });
+
+    const data = await res.json();
+    const container = document.getElementById("list");
+
+    (data.content || data).forEach(b => {
+        container.innerHTML += `
+        <div class="card">
+            <h3>${b.carModel}</h3>
+            <p>${b.customerName}</p>
+            <p>${b.numberOfDays} days</p>
+        </div>`;
+    });
+}
+
+load();
+</script>
+
+</body>
+</html>

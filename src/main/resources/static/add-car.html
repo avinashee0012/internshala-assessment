@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Car</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<div class="container">
+    <h2>Add Car</h2>
+
+    <form id="form">
+        <input type="text" placeholder="Model" required>
+        <input type="text" placeholder="Reg Number" required>
+        <input type="number" placeholder="Seats" required>
+        <input type="number" placeholder="Rent Per Day" required>
+        <button>Add</button>
+    </form>
+</div>
+
+<script src="app.js"></script>
+<script src="navbar.js"></script>
+
+<script>
+if (!isAgency()) window.location.href = "/login";
+
+document.getElementById("form").onsubmit = async e => {
+    e.preventDefault();
+
+    const body = {
+        model: e.target[0].value,
+        regNumber: e.target[1].value,
+        seats: Number(e.target[2].value),
+        rentPerDay: Number(e.target[3].value)
+    };
+
+    const res = await fetch(`${API_BASE}/cars`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify(body)
+    });
+
+    alert(res.ok ? "Added" : "Failed");
+};
+</script>
+
+</body>
+</html>

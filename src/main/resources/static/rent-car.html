@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Rent Car</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="navbar"></div>
+    <div class="container">
+        <h2>Rent Car</h2>
+        <form id="rentForm">
+            <input type="text" placeholder="Car ID" required>
+            <input type="date" required>
+            <input type="number" placeholder="Days" required>
+            <button type="submit">Rent</button>
+        </form>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="navbar.js"></script>
+    <script>
+        document.getElementById("rentForm").onsubmit = async e => {
+            e.preventDefault();
+            const carId = e.target[0].value;
+            const startDate = e.target[1].value;
+            const numberOfDays = e.target[2].value;
+
+            const user = getUser();
+            const token = user?.token;
+            const headers = { "Content-Type": "application/json" };
+            if (token) headers["Authorization"] = `Bearer ${token}`;
+
+            const body = {
+                carId: Number(carId),
+                startDate,
+                numberOfDays: Number(numberOfDays)
+            };
+
+            const res = await fetch(`${API_BASE}/rentals`, {
+                method: "POST",
+                headers,
+                body: JSON.stringify(body)
+            });
+
+            if (res.ok) {
+                alert("Car booked");
+            } else {
+                alert("Failed to book car");
+            }
+        };
+    </script>
+</body>
+
+</html>

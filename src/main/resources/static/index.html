@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Car Rental System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<div class="container">
+    <h1>Car Rental System</h1>
+
+    <div class="card">
+        <h3>Customer</h3>
+        <p>Browse and book cars instantly</p>
+    </div>
+
+    <div class="card">
+        <h3>Agency</h3>
+        <p>Add cars and manage bookings</p>
+    </div>
+</div>
+
+<script src="app.js"></script>
+<script src="navbar.js"></script>
+
+<script>
+const user = getUser();
+if (user) {
+    if (user.roleName === "CUSTOMER") {
+        window.location.href = "/list-cars";
+    } else {
+        window.location.href = "/booked-cars";
+    }
+}
+</script>
+
+</body>
+</html>
