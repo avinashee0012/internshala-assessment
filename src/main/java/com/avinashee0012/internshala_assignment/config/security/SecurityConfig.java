@@ -31,7 +31,7 @@ public class SecurityConfig {
                 .httpBasic(basicAuth -> basicAuth.disable())
                 .authorizeHttpRequests(auth -> auth 
                     .requestMatchers(
-                        "/", 
+                        "/", "favicon.ico",
                         "/register", "/login", 
                         "/add-car", "/list-cars", "/rent-car", "/booked-cars",
                         "/static/**", "/css/**", "/js/**", "/images/**", "/style.css", "/app.js", "/navbar.js",

@@ -1,38 +1,74 @@
+function navLink(href, label) {
+    const isActive = window.location.pathname === href;
+    return `
+        <li class="nav-item">
+            <a class="nav-link ${isActive ? "active" : ""}" href="${href}">${label}</a>
+        </li>
+    `;
+}
+
 function renderNavbar() {
     const user = getUser();
+    const guestLinks = [
+        navLink("/", "Home"),
+        navLink("/list-cars", "Cars"),
+        navLink("/register", "Register"),
+        navLink("/login", "Login")
+    ].join("");
 
-    let nav = `<nav class="navbar">
-        <a href="/">Home</a>
-        <a href="/list-cars">Cars</a>
+    const customerLinks = [
+        navLink("/", "Home"),
+        navLink("/list-cars", "Cars"),
+        navLink("/rent-car", "My Bookings")
+    ].join("");
+
+    const agencyLinks = [
+        navLink("/", "Home"),
+        navLink("/list-cars", "Cars"),
+        navLink("/add-car", "Manage Cars"),
+        navLink("/booked-cars", "Bookings")
+    ].join("");
+
+    const links = !user
+        ? guestLinks
+        : user.roleName === "AGENCY"
+            ? agencyLinks
+            : customerLinks;
+
+    const authActions = user
+        ? `
+            <span class="navbar-text small text-secondary me-lg-2">Signed in as ${user.email}</span>
+            <button class="btn btn-outline-dark btn-sm" id="logoutBtn" type="button">Logout</button>
+        `
+        : `
+            <a class="btn btn-dark btn-sm" href="/login">Sign in</a>
+        `;
+
+    document.getElementById("navbar").innerHTML = `
+        <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+            <div class="container">
+                <a class="navbar-brand fw-semibold" href="/">DriveLite</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        ${links}
+                    </ul>
+                    <div class="d-flex align-items-center gap-2 flex-column flex-lg-row">
+                        ${authActions}
+                    </div>
+                </div>
+            </div>
+        </nav>
     `;
 
-    if (!user) {
-        nav += `
-            <a href="/register">Register</a>
-            <a href="/login">Login</a>
-        `;
-    }
-
-    if (user?.roleName === "AGENCY") {
-        nav += `
-            <a href="/add-car">Add Car</a>
-            <a href="/booked-cars">Bookings</a>
-        `;
-    }
-
-    if (user) {
-        nav += `<a href="#" id="logoutBtn">Logout</a>`;
-    }
-
-    nav += `</nav>`;
-
-    document.getElementById("navbar").innerHTML = nav;
-
-    if (user) {
-        document.getElementById("logoutBtn").onclick = () => {
-            localStorage.removeItem("user");
+    const logoutButton = document.getElementById("logoutBtn");
+    if (logoutButton) {
+        logoutButton.addEventListener("click", () => {
+            clearUser();
             window.location.href = "/";
-        };
+        });
     }
 }
 

@@ -1,54 +1,87 @@
+:root {
+    --app-bg: #f8f9fa;
+    --app-border: #e9ecef;
+    --app-text-soft: #6c757d;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    background: #f4f6f8;
-    margin: 0;
+    background: var(--app-bg);
+    color: #212529;
 }
 
-.navbar {
-    display: flex;
-    gap: 20px;
-    padding: 15px 30px;
-    background: #111;
+.hero-block,
+.surface-card {
+    background: #fff;
+    border: 1px solid var(--app-border);
+    border-radius: 1rem;
 }
 
-.navbar a {
-    color: white;
-    text-decoration: none;
+.hero-block {
+    padding: 3rem;
 }
 
-.container {
-    max-width: 900px;
-    margin: 40px auto;
-    padding: 20px;
+.surface-card {
+    padding: 1.5rem;
 }
 
-h1, h2 {
-    margin-bottom: 20px;
+.section-label {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    color: var(--app-text-soft);
+    margin-bottom: 0.75rem;
 }
 
-form {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
+.metric-card {
+    background: #fff;
+    border: 1px solid var(--app-border);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    height: 100%;
 }
 
-input, select {
-    width: 100%;
-    padding: 10px;
-    margin: 10px 0;
+.metric-value {
+    font-size: 1.75rem;
+    font-weight: 600;
 }
 
-button {
-    padding: 10px;
-    background: #111;
-    color: white;
-    border: none;
-    cursor: pointer;
+.car-card {
+    height: 100%;
+    border: 1px solid var(--app-border);
+    border-radius: 1rem;
 }
 
-.card {
-    background: white;
-    padding: 15px;
-    margin: 15px 0;
-    border-radius: 8px;
+.car-card .card-body {
+    padding: 1.5rem;
+}
+
+.price-tag {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.soft-note {
+    color: var(--app-text-soft);
+}
+
+.table > :not(caption) > * > * {
+    vertical-align: middle;
+}
+
+.empty-state {
+    border: 1px dashed #ced4da;
+    border-radius: 1rem;
+    padding: 2rem;
+    text-align: center;
+    background: #fff;
+}
+
+@media (max-width: 768px) {
+    .hero-block {
+        padding: 1.5rem;
+    }
+
+    .surface-card {
+        padding: 1rem;
+    }
 }

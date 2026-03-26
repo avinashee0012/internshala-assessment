@@ -1,50 +1,251 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Add Car</title>
-    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage Cars | DriveLite</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+    <div id="navbar"></div>
 
-<div id="navbar"></div>
+    <main class="container py-4 py-lg-5">
+        <section class="hero-block mb-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-8">
+                    <p class="section-label">Agency Panel</p>
+                    <h1 class="h2 mb-3">Add and update your car listings.</h1>
+                </div>
+                <div class="col-lg-4">
+                    <div class="metric-card">
+                        <div class="soft-note small">Current mode</div>
+                        <div class="metric-value" id="modeLabel">Add</div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-<div class="container">
-    <h2>Add Car</h2>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="surface-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h4 mb-0" id="formTitle">Add Car</h2>
+                        <button class="btn btn-sm btn-outline-secondary d-none" id="cancelEditBtn" type="button">Cancel edit</button>
+                    </div>
 
-    <form id="form">
-        <input type="text" placeholder="Model" required>
-        <input type="text" placeholder="Reg Number" required>
-        <input type="number" placeholder="Seats" required>
-        <input type="number" placeholder="Rent Per Day" required>
-        <button>Add</button>
-    </form>
-</div>
+                    <div id="formAlert" class="alert d-none" role="alert"></div>
 
-<script src="app.js"></script>
-<script src="navbar.js"></script>
+                    <form id="carForm">
+                        <input id="carId" type="hidden">
+                        <div class="mb-3">
+                            <label class="form-label" for="model">Model</label>
+                            <input class="form-control" id="model" type="text" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="regNumber">Registration Number</label>
+                            <input class="form-control" id="regNumber" type="text" required>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="seats">Seats</label>
+                                <input class="form-control" id="seats" type="number" min="1" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="rentPerDay">Rent Per Day</label>
+                                <input class="form-control" id="rentPerDay" type="number" min="1" step="0.01" required>
+                            </div>
+                        </div>
+                        <button class="btn btn-dark w-100 mt-4" type="submit" id="submitBtn">Save Car</button>
+                    </form>
+                </div>
+            </div>
 
-<script>
-if (!isAgency()) window.location.href = "/login";
+            <div class="col-lg-7">
+                <div class="surface-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <div>
+                            <h2 class="h4 mb-1">Your listed cars</h2>
+                        </div>
+                        <button class="btn btn-outline-dark btn-sm" id="refreshBtn" type="button">Refresh</button>
+                    </div>
 
-document.getElementById("form").onsubmit = async e => {
-    e.preventDefault();
+                    <div id="listAlert" class="alert d-none" role="alert"></div>
+                    <div id="carsTableWrap"></div>
 
-    const body = {
-        model: e.target[0].value,
-        regNumber: e.target[1].value,
-        seats: Number(e.target[2].value),
-        rentPerDay: Number(e.target[3].value)
-    };
+                    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+                        <small class="text-secondary" id="tableMeta"></small>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-dark btn-sm" id="prevBtn" type="button">Previous</button>
+                            <button class="btn btn-outline-dark btn-sm" id="nextBtn" type="button">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
 
-    const res = await fetch(`${API_BASE}/cars`, {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: JSON.stringify(body)
-    });
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/app.js"></script>
+    <script src="/navbar.js"></script>
+    <script>
+        if (requireRole("AGENCY")) {
+        const state = { page: 0, size: 5, totalPages: 1, totalElements: 0 };
 
-    alert(res.ok ? "Added" : "Failed");
-};
-</script>
+        function resetForm() {
+            document.getElementById("carForm").reset();
+            document.getElementById("carId").value = "";
+            document.getElementById("formTitle").textContent = "Add Car";
+            document.getElementById("modeLabel").textContent = "Add";
+            document.getElementById("submitBtn").textContent = "Save Car";
+            document.getElementById("cancelEditBtn").classList.add("d-none");
+        }
 
+        function fillForm(car) {
+            document.getElementById("carId").value = car.id;
+            document.getElementById("model").value = car.model;
+            document.getElementById("regNumber").value = car.regNumber;
+            document.getElementById("seats").value = car.seats;
+            document.getElementById("rentPerDay").value = car.rentPerDay;
+            document.getElementById("formTitle").textContent = "Update Car";
+            document.getElementById("modeLabel").textContent = "Edit";
+            document.getElementById("submitBtn").textContent = "Update Car";
+            document.getElementById("cancelEditBtn").classList.remove("d-none");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderTable(items) {
+            const wrap = document.getElementById("carsTableWrap");
+
+            if (!items.length) {
+                wrap.innerHTML = `
+                    <div class="empty-state">
+                        <h3 class="h5">No cars listed yet</h3>
+                        <p class="soft-note mb-0">Use the form to add your first car.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            wrap.innerHTML = `
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Reg Number</th>
+                                <th>Seats</th>
+                                <th>Rent/Day</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${items.map((car) => `
+                                <tr>
+                                    <td>${escapeHtml(car.model)}</td>
+                                    <td>${escapeHtml(car.regNumber)}</td>
+                                    <td>${car.seats}</td>
+                                    <td>${formatCurrency(car.rentPerDay)}</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-outline-dark" type="button" onclick="editCar(${car.id})">Edit</button>
+                                    </td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            window.currentCars = items;
+        }
+
+        async function loadCars() {
+            setAlert("listAlert", "", "");
+            setLoading("carsTableWrap", "Loading your listings...");
+
+            try {
+                const data = await apiFetch(`/cars/agency?page=${state.page}&size=${state.size}`, {
+                    headers: getAuthHeaders()
+                });
+                const items = data?.content || [];
+                updatePagination(state, data);
+                renderTable(items);
+                document.getElementById("tableMeta").textContent = state.totalElements
+                    ? `Showing page ${state.page + 1} of ${state.totalPages}`
+                    : "No cars found";
+                document.getElementById("prevBtn").disabled = state.page === 0;
+                document.getElementById("nextBtn").disabled = state.page + 1 >= state.totalPages;
+            } catch (error) {
+                setAlert("listAlert", "danger", error.message || "Unable to load listed cars.");
+                document.getElementById("carsTableWrap").innerHTML = "";
+            }
+        }
+
+        window.editCar = async function (carId) {
+            const cached = (window.currentCars || []).find((car) => car.id === carId);
+            if (cached) {
+                fillForm(cached);
+                return;
+            }
+
+            try {
+                const car = await apiFetch(`/cars/${carId}`, { headers: getAuthHeaders() });
+                fillForm(car);
+            } catch (error) {
+                setAlert("listAlert", "danger", error.message || "Unable to load car details.");
+            }
+        };
+
+        document.getElementById("carForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            setAlert("formAlert", "", "");
+
+            const carId = document.getElementById("carId").value;
+            const payload = {
+                model: document.getElementById("model").value.trim(),
+                regNumber: document.getElementById("regNumber").value.trim(),
+                seats: Number(document.getElementById("seats").value),
+                rentPerDay: Number(document.getElementById("rentPerDay").value)
+            };
+
+            const submitButton = document.getElementById("submitBtn");
+            submitButton.disabled = true;
+
+            try {
+                await apiFetch(carId ? `/cars/${carId}` : "/cars", {
+                    method: carId ? "PUT" : "POST",
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(payload)
+                });
+
+                setAlert("formAlert", "success", carId ? "Car updated successfully." : "Car added successfully.");
+                resetForm();
+                loadCars();
+            } catch (error) {
+                setAlert("formAlert", "danger", error.message || "Unable to save car.");
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+        document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+        document.getElementById("refreshBtn").addEventListener("click", loadCars);
+        document.getElementById("prevBtn").addEventListener("click", () => {
+            if (state.page > 0) {
+                state.page -= 1;
+                loadCars();
+            }
+        });
+        document.getElementById("nextBtn").addEventListener("click", () => {
+            if (state.page + 1 < state.totalPages) {
+                state.page += 1;
+                loadCars();
+            }
+        });
+
+        resetForm();
+        loadCars();
+        }
+    </script>
 </body>
 </html>
